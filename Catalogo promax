@@ -1,0 +1,285 @@
+html
+ 
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Catálogo de Herrajes</title>
+  <style>
+    :root{
+      --bg: #f5f6f8;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #e46b2a; /* tono anaranjado metálico para herrajes */
+      --shadow: 0 2px 6px rgba(0,0,0,.08);
+    }
+    *{box-sizing:border-box}
+    html, body{margin:0;padding:0;font-family: Inter, ui-sans-serif, system-ui, -apple-system; color:var(--text); background:var(--bg);}
+    a{color:inherit;text-decoration: none}
+    header{
+      background: #1f2937;
+      color: white;
+      padding: 16px 20px;
+      display:flex; align-items:center; justify-content:space-between;
+      gap: 12px;
+      position: sticky; top: 0; z-index: 1000;
+    }
+    .brand{ display:flex; align-items:center; gap:12px; }
+    .brand img{ width:40px; height:40px; object-fit:contain; }
+    .brand h1{ font-size:1.1rem; margin:0; font-weight:600; letter-spacing:.2px; }
+    nav{ display:flex; gap:14px; align-items:center; }
+    nav a{ color:white; opacity:.95; font-weight:500; }
+    .container{ max-width:1200px; margin:0 auto; padding:20px; }
+
+    /* Hero */
+    .hero{
+      background: linear-gradient(135deg, #f7f7f7 0%, #eef2f5 100%);
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:20px;
+      display:flex; align-items:center; justify-content:space-between;
+      gap:16px; margin: 16px 0;
+    }
+    .hero h2{ margin:0; font-size:1.4rem; }
+    .hero p{ margin:6px 0 0; color:var(--muted); }
+    .searchbar{ display:flex; gap:8px; align-items:center; flex-wrap: wrap; }
+    .searchbar input{
+      padding:10px 12px; border-radius:8px; border:1px solid var(--border);
+      min-width: 240px;
+    }
+
+    /* Grid de productos */
+    #productos{ display:grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap:16px; padding: 8px 0 40px; }
+    .card{ background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px; box-shadow:var(--shadow); display:flex; flex-direction:column; }
+    .card img{ width:100%; height:180px; object-fit:contain; background:#f3f4f6; border-radius:8px; }
+    .card h3{ font-size:1rem; margin:8px 0 4px; }
+    .card .ref{ color:var(--muted); font-size:.85rem; }
+    .card p.descripcion{ font-size:.92rem; color:#374151; margin:6px 0 8px; min-height: 40px; }
+    .card .card-footer{ display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:auto; }
+    .price{ font-weight:700; color:var(--accent); }
+    .stock{ font-size:.8rem; color:var(--muted); }
+    .btn{ background:var(--accent); color:white; border:none; padding:9px 12px; border-radius:8px; cursor:pointer; font-weight:600; }
+    .btn.secondary{ background:#e2e8f0; color:#1f2937; }
+
+    /* Modal de detalles */
+    .modal{ position: fixed; inset:0; display:flex; align-items:center; justify-content:center; background: rgba(0,0,0,.5); padding:20px; z-index:2000; }
+    .modal-content{ background:white; border-radius:12px; padding:18px; max-width:640px; width:100%; max-height: 80vh; overflow:auto; }
+    .modal-header{ display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:8px; }
+    .modal-body{ display:flex; gap:14px; flex-wrap: wrap; }
+    .modal-body img{ width: 260px; height: 180px; object-fit: contain; border:1px solid var(--border); border-radius:8px; }
+    .modal-body .texto{ flex:1; min-width: 240px; }
+    .close{ background:#111; color:white; border:none; padding:6px 10px; border-radius:6px; cursor:pointer; }
+
+    /* Contacto */
+    #contacto{ background:white; border-radius:12px; padding:20px; border:1px solid var(--border); margin:20px 0 40px; }
+    #contacto h2{ margin:0 0 8px; }
+    #contacto p{ margin:6px 0; }
+    .footer{ text-align:center; color:var(--muted); padding:20px 0; font-size:.85rem; }
+
+    @media (max-width: 700px){
+      .hero{ flex-direction:column; align-items:flex-start; }
+      .modal-content{ width:90%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Cabecera -->
+  <header>
+    <div class="brand" aria-label="Marca de la tienda">
+      <!-- Cambia por tu logo si tienes -->
+      <img src="https://via.placeholder.com/40" alt="Logo de la tienda" />
+      <h1>Catálogo de Herrajes</h1>
+    </div>
+    <nav aria-label="Navegación primaria">
+      <a href="#productos">Catálogo</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Hero / Presentación -->
+    <section class="hero" aria-label="Presentación del catálogo">
+      <div>
+        <h2>Herrajes de alta calidad para tus proyectos</h2>
+        <p>Explora una selección de herrajes resistentes y confiables.</p>
+      </div>
+      <div class="searchbar" aria-label="Herramientas de búsqueda">
+        <input id="buscador" type="text" placeholder="Buscar productos..." oninput="filtrarProductos()" />
+        <button class="btn" onclick="filtrarProductos()">Buscar</button>
+      </div>
+    </section>
+
+    <!-- Catálogo -->
+    <section id="productos" aria-label="Productos del catálogo">
+      <!-- Las tarjetas de producto se generan dinámicamente aquí -->
+    </section>
+
+    <!-- Contacto -->
+    <section id="contacto" aria-label="Información de contacto">
+      <h2>Contacto</h2>
+      <p>Teléfono/WhatsApp: 5553345967</p>
+      <p>Correo electrónico: isershabot@gmail.com</p>
+      <p>Horario laboral: lunes a jueves de 9:00 am a 7:00 pm, viernes de 9:00 am a 3:00 pm</p>
+    </section>
+  </main>
+
+  <footer class="footer" aria-label="Pie de página">
+    © 2026 Catálogo de Herrajes. Todos los derechos reservados.
+  </footer>
+
+  <!-- Modal de detalles (oculto por defecto) -->
+  <div id="modal" class="modal" style="display:none;" aria-hidden="true" aria-label="Detalles del producto">
+    <div class="modal-content">
+      <div class="modal-header">
+        <strong id="modal-titulo">Producto</strong>
+        <button class="close" onclick="cerrarModal()">Cerrar</button>
+      </div>
+      <div class="modal-body">
+        <img id="modal-imagen" src="" alt="Imagen del producto" />
+        <div class="texto">
+          <p id="modal-descripcion" style="margin-top:0;"></p>
+          <p><span id="modal-ref" style="font-weight:600;"></span></p>
+          <p><span id="modal-medidas" style="font-weight:500;"></span></p>
+          <p class="price" id="modal-precio"></p>
+          <p id="modal-stock" style="color:#374151;"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 1) Datos de productos
+    // Reemplaza o llena este arreglo con tus productos obtenidos de las imágenes.
+    // Cada objeto representa un producto del catálogo.
+    const productos = [
+      {
+        id: 1,
+        nombre: "Bisagra de acero inoxidable 100mm",
+        referencia: "HRA-001",
+        descripcion: "Bisagra de alta durabilidad para puertas interiores. Resistente a la corrosión y diseñada para uso rudo.",
+        precio: 9.99,
+        imagen: "images/bisagra-100.jpg", // pon la ruta correcta a la imagen
+        stock: 120,
+        medidas: "100 mm x 60 mm"
+      },
+      {
+        id: 2,
+        nombre: "Tornillo de cabeza Phillips 4.0x50mm",
+        referencia: "HRA-002",
+        descripcion: "Tornillo de uso general para madera y metal ligero, cabeza avellanada.",
+        precio: 0.25,
+        imagen: "images/tornillo-phillips-4x50.jpg",
+        stock: 500,
+        medidas: "4x50 mm"
+      },
+      {
+        id: 3,
+        nombre: "Cremona para cajón suave",
+        referencia: "HRA-003",
+        descripcion: "Cierre suave para cajón, evita golpes y fugas de ruido.",
+        precio: 4.75,
+        imagen: "images/cremona-cajon.jpg",
+        stock: 60,
+        medidas: "125 mm"
+      }
+      // <= Aquí puedes agregar todos los productos que envíen las imágenes
+    ];
+
+    // 2) Funciones de renderizado
+    const contenedor = document.getElementById('productos');
+    const modal = document.getElementById('modal');
+    const modalTitulo = document.getElementById('modal-titulo');
+    const modalImagen = document.getElementById('modal-imagen');
+    const modalDescripcion = document.getElementById('modal-descripcion');
+    const modalRef = document.getElementById('modal-ref');
+    const modalMedidas = document.getElementById('modal-medidas');
+    const modalPrecio = document.getElementById('modal-precio');
+    const modalStock = document.getElementById('modal-stock');
+
+    function crearTarjeta(p) {
+      const card = document.createElement('article');
+      card.className = 'card';
+      card.innerHTML = `
+        <img src="${p.imagen}" alt="${p.nombre}" onerror="this.src='https://via.placeholder.com/400x300?text=Imagen+no+disponible'">
+        <h3>${p.nombre}</h3>
+        <div class="ref">Ref: ${p.referencia}</div>
+        <p class="descripcion">${p.descripcion}</p>
+        <div class="card-footer">
+          <div>
+            <span class="price">$${p.precio.toFixed(2)}</span>
+            <span class="stock" style="margin-left:8px">Stock: ${p.stock}</span>
+          </div>
+          <button class="btn" aria-label="Ver detalles de ${p.nombre}" onclick="abrirDetalles(${p.id})">Detalles</button>
+        </div>
+      `;
+      return card;
+    }
+
+    function renderizarProductos( lista ){
+      contenedor.innerHTML = '';
+      if(!lista || lista.length === 0){
+        contenedor.innerHTML = '<p style="color:var(--muted); padding:20px;">No se encontraron productos.</p>';
+        return;
+      }
+      lista.forEach(p => {
+        contenedor.appendChild(crearTarjeta(p));
+      });
+    }
+
+    // 3) Detalles (Modal)
+    function abrirDetalles(id){
+      const p = productos.find(prod => prod.id === id);
+      if(!p) return;
+      modalTitulo.textContent = p.nombre;
+      modalImagen.src = p.imagen;
+      modalImagen.alt = p.nombre;
+      modalDescripcion.textContent = p.descripcion;
+      modalRef.textContent = `Ref: ${p.referencia}`;
+      modalMedidas.textContent = `Medidas: ${p.medidas}`;
+      modalPrecio.textContent = `Precio: $${p.precio.toFixed(2)}`;
+      modalStock.textContent = `Stock disponible: ${p.stock}`;
+      modal.style.display = 'flex';
+      modal.setAttribute('aria-hidden', 'false');
+    }
+
+    function cerrarModal(){
+      modal.style.display = 'none';
+      modal.setAttribute('aria-hidden', 'true');
+    }
+
+    // 4) Filtrado rápido por búsqueda
+    function filtrarProductos(){
+      const q = document.getElementById('buscador').value?.toLowerCase() ?? '';
+      if(!q){
+        renderizarProductos(productos);
+        return;
+      }
+      const filtrados = productos.filter(p =>
+        p.nombre.toLowerCase().includes(q) ||
+        p.descripcion.toLowerCase().includes(q) ||
+        p.referencia.toLowerCase().includes(q)
+      );
+      renderizarProductos(filtrados);
+    }
+
+    // 5) Inicializar
+    window.addEventListener('click', (e) => {
+      // Cerrar modal si se hace clic fuera del contenido
+      if(e.target === modal){
+        cerrarModal();
+      }
+    });
+
+    // Cargar página
+    renderizarProductos(productos);
+
+    // Exponemos abrirDetalles y cerrarModal al window para que el HTML pueda llamar
+    window.abrirDetalles = abrirDetalles;
+    window.cerrarModal = cerrarModal;
+  </script>
+</body>
+</html>
